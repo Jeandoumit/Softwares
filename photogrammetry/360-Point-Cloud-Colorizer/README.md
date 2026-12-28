@@ -35,6 +35,21 @@ and 0.02°, 98% of points coloured, median colour error 4/255.
 
 ---
 
+## Download
+
+Open the [360 Point Cloud Colorizer 1.0.0 release](https://github.com/Jeandoumit/softwares/releases/tag/cloud-colorizer-v1.0.0)
+and download `360-Point-Cloud-Colorizer-1.0.0.zip`. Unzip it to a short location such as `C:\`,
+install Python as in step 1 below, then double-click `run_gui.bat`.
+
+**In short:** give it a 360° video exported from Insta360 Studio and a point cloud, choose
+the output file, enter the camera height above the floor and press **Run all**. Then look at
+the images in `<output>_work\check`: the scan's edges should sit on the real edges.
+
+> Masks for this program are one 2:1 image for the whole video, with white = ignore.
+> [PanoMask](../PanoMask) masks (one per photo, black = ignore) cannot be used directly here.
+
+---
+
 ## 1. Install
 
 You need **Python 3.10 – 3.13 (64-bit)** on **Windows x64, macOS Apple Silicon or Linux x86-64**.
@@ -173,3 +188,7 @@ python -m pc360 run -v /tmp/synth/video.mp4 -s /tmp/synth/scan.las -o /tmp/synth
 python tests/evaluate.py /tmp/synth /tmp/synth/out_work /tmp/synth/out.las
 python -m pytest tests/test_io.py
 ```
+
+## License
+
+Released under the [MIT License](../../LICENSE).

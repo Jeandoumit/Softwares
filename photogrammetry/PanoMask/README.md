@@ -1,47 +1,9 @@
-# 360° tools for point clouds
-
-Two separate programs. Each has its own installer and guide.
-
-| Program | What it does | Start (Windows) |
-|---|---|---|
-| **PanoMask** (this page) | Masks sky, people and vehicles in 360° photos, for a cleaner point cloud in Agisoft Metashape | `PanoMask.bat` |
-| **[360 Point Cloud Colorizer](pc360-colorizer/README.md)** | Adds colour to an existing point cloud, such as a LiDAR scan, using a 360° video | `pc360-colorizer\run_gui.bat` |
-
-**Which one do I need?** To *create* a point cloud from 360° photos in Metashape,
-use PanoMask. If you *already have* a scan without colour and a 360° video of the
-same place, use the Colorizer.
-
----
-
-# 360 Point Cloud Colorizer in short
-
-You give it a 360° video exported from Insta360 Studio and a point cloud (LAS, LAZ,
-PLY, E57, PCD or text). No GPS or calibration is needed. It:
-
-1. takes sharp frames from the video;
-2. works out where the camera was in each frame;
-3. fits that camera path onto the scan;
-4. saves check images, so you can see whether the fit is right;
-5. colours each point from the closest frames that really see it.
-
-**To use it:** install 64-bit Python 3.10 – 3.13, double-click
-`pc360-colorizer\run_gui.bat`, choose the video, the point cloud and the output file,
-enter the camera height above the floor, and press **Run all**. Then look at the
-images in `<output>_work\check`: the scan's edges should sit on the real edges.
-
-**Tested** on Linux with the included artificial room: all 48 frames were placed, with
-a median camera error of 0.2 cm, and 97.7% of points were coloured. Real recordings
-will be less exact.
-
-**Masks differ between the two programs.** The Colorizer takes one mask for the whole
-video, with white = ignore. PanoMask makes one mask per photo, with black = ignore,
-so its masks cannot be used directly in the Colorizer.
-
-Full guide: [pc360-colorizer/README.md](pc360-colorizer/README.md)
-
----
-
 # PanoMask
+
+> Already have a scan without colour and a 360° video of the same place? Use the
+> [360 Point Cloud Colorizer](../360-Point-Cloud-Colorizer) instead. Its masks
+> differ: PanoMask makes one mask per photo (black = ignore), so they cannot be
+> used directly in the Colorizer.
 
 Makes sky, people and vehicle masks for 360° panoramas, ready to import into
 Agisoft Metashape. The aim is a point cloud without the blue points that come
@@ -71,7 +33,6 @@ In the masks, white is used and black is ignored.
 2. Open the [PanoMask 1.0.0 release](https://github.com/Jeandoumit/softwares/releases/tag/panomask-v1.0.0)
    and download `PanoMask-1.0.0-windows.zip`. Right-click it, choose
    **Extract All**, and pick a short location such as `C:\` (giving `C:\PanoMask`).
-   The 360 Point Cloud Colorizer is included, in `PanoMask\pc360-colorizer`.
 3. Double-click `PanoMask.bat` and choose a version.
 
 | Version | Download | Best for |
@@ -134,11 +95,10 @@ PanoMask.bat "D:\panos" "D:\panos_masks" --quality high --nadir 15
 | `install.py` | Downloads the parts and continues after interruptions |
 | `pano_mask.py` | The program |
 | `requirements.txt` | Python packages it needs |
-| `pc360-colorizer/` | The Colorizer, with its own files and guide |
 
 ## Licence note
 
-PanoMask and the 360 Point Cloud Colorizer are released under the [MIT License](../../LICENSE).
+PanoMask is released under the [MIT License](../../LICENSE).
 
 The AI models are Mask2Former by Meta, trained on the Cityscapes dataset, and
 are downloaded separately. Check their licence terms before commercial use.
