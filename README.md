@@ -16,4 +16,4 @@ These are new tools and have not yet been tested widely on Windows. Problems and
 
 ## License
 
-SplatSweep and SkyGrid Planner are released under the [MIT License](LICENSE). PanoMask and the 360 Point Cloud Colorizer have no license chosen yet; the AI models PanoMask downloads have their own terms.
+All software here (SplatSweep, SkyGrid Planner, PanoMask and the 360 Point Cloud Colorizer) is released under the [MIT License](LICENSE). The AI models that PanoMask downloads have their own terms.

@@ -138,5 +138,7 @@ PanoMask.bat "D:\panos" "D:\panos_masks" --quality high --nadir 15
 
 ## Licence note
 
+PanoMask and the 360 Point Cloud Colorizer are released under the [MIT License](../../LICENSE).
+
 The AI models are Mask2Former by Meta, trained on the Cityscapes dataset, and
 are downloaded separately. Check their licence terms before commercial use.
