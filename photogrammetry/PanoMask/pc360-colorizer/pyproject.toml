@@ -1,0 +1,29 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "pc360"
+version = "1.0.0"
+description = "Colourise LiDAR / scanner point clouds from Insta360 (360 degree) video"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+    "numpy>=1.26",
+    "scipy>=1.11",
+    "opencv-python>=4.8",
+    "pycolmap>=4.2",
+    "laspy[lazrs]>=2.5",
+    "plyfile>=1.0",
+]
+
+[project.optional-dependencies]
+e57 = ["pye57"]
+pick = ["open3d"]
+test = ["pytest"]
+
+[project.scripts]
+pc360 = "pc360.cli:main"
+
+[tool.setuptools]
+packages = ["pc360"]

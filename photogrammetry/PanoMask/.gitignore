@@ -1,0 +1,7 @@
+.venv/
+downloads/
+models/
+__pycache__/
+mode.txt
+install_log.txt
+*_work/

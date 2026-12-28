@@ -1,0 +1,9 @@
+numpy>=1.26
+scipy>=1.11
+opencv-python>=4.8
+pycolmap>=4.2
+laspy[lazrs]>=2.5
+plyfile>=1.0
+# optional:
+# pye57      -> read .e57 scans
+# open3d     -> --pick (click matching points) and compressed .pcd
