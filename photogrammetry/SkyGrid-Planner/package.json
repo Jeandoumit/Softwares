@@ -1,0 +1,20 @@
+{
+  "name": "skygrid-planner-build",
+  "version": "1.0.0",
+  "description": "Build tooling for SkyGrid Planner",
+  "scripts": {
+    "start": "electron app",
+    "test": "node test/engine.test.js && node test/formats.test.js",
+    "build:win": "electron-packager app \"SkyGrid Planner\" --platform=win32 --arch=x64 --electron-version=33.2.1 --icon=app/icon.ico --out=dist --overwrite --asar --app-version=1.0.0 --win32metadata.CompanyName=SkyGrid --win32metadata.ProductName=\"SkyGrid Planner\" --win32metadata.FileDescription=\"SkyGrid Planner\" --ignore=\"icon\\.ico$\""
+  },
+  "dependencies": {
+    "jszip": "^3.10.1",
+    "leaflet": "^1.9.4"
+  },
+  "devDependencies": {
+    "@electron/packager": "^18.4.4",
+    "@xmldom/xmldom": "^0.9.12",
+    "electron": "^33.2.1"
+  },
+  "private": true
+}

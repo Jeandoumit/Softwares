@@ -1,0 +1,15 @@
+{
+  "name": "splatsweep-build",
+  "version": "1.1.0",
+  "description": "Build tooling for SplatSweep",
+  "scripts": {
+    "start": "electron app",
+    "test": "node test/formats.test.js && node test/scene.test.js && node test/mesher.test.js && node test/georef.test.js",
+    "build:win": "electron-packager app SplatSweep --platform=win32 --arch=x64 --electron-version=33.2.1 --icon=app/icon.ico --out=dist --overwrite --asar --app-version=1.1.0 --win32metadata.CompanyName=SplatSweep --win32metadata.ProductName=SplatSweep --win32metadata.FileDescription=\"SplatSweep splat editor\" --ignore=\"icon\\.ico$\""
+  },
+  "devDependencies": {
+    "@electron/packager": "^18.4.4",
+    "electron": "33.2.1"
+  },
+  "private": true
+}

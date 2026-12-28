@@ -1,0 +1,9 @@
+{
+  "name": "skygrid-planner",
+  "productName": "SkyGrid Planner",
+  "version": "1.0.0",
+  "description": "Desktop drone mapping mission planner: area, corridor and orbit missions, DJI WPML KMZ, Litchi CSV and KML export.",
+  "main": "main.js",
+  "author": "SkyGrid Planner",
+  "license": "MIT"
+}

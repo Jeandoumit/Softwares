@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'">
+<title>SplatSweep</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header id="topbar">
+  <div class="brand"><img src="icon.png" alt=""><span>SplatSweep</span></div>
+  <button id="bOpen" title="Open a .ply or .splat file (Ctrl+O)">Open</button>
+  <button id="bSave" title="Save the cleaned splats (Ctrl+S)">Save</button>
+  <button id="bSaveAs" title="Save as a new file (Ctrl+Shift+S)">Save as…</button>
+  <span class="sep"></span>
+  <button id="bExpPts" title="Export the visible splats as a coloured point cloud">Point cloud</button>
+  <button id="bExpOrtho" title="Export a top-down orthoimage">Orthoimage</button>
+  <button id="bExpMesh" title="Export a coloured 3D mesh">3D mesh</button>
+  <span class="sep"></span>
+  <button id="bUndo" title="Undo (Ctrl+Z)">Undo</button>
+  <button id="bRedo" title="Redo (Ctrl+Y)">Redo</button>
+  <span id="fileName" class="filename">No file open</span>
+</header>
+
+<div id="main">
+  <nav id="tools">
+    <button data-tool="nav" class="tool active" title="Navigate (V): drag to orbit">
+      <svg viewBox="0 0 24 24"><path d="M12 2v20M2 12h20M12 2l-3 3M12 2l3 3M12 22l-3-3M12 22l3-3M2 12l3-3M2 12l3 3M22 12l-3-3M22 12l-3 3"/></svg><span>Move</span></button>
+    <button data-tool="pick" class="tool" title="Pick (P): click a splat to select it"><svg viewBox="0 0 24 24"><path d="M5 3l12 8-5 1 3 7-2 1-3-7-4 3z"/></svg><span>Pick</span></button>
+    <button data-tool="rect" class="tool" title="Rectangle (R): drag a box"><svg viewBox="0 0 24 24"><rect x="4" y="6" width="16" height="12" stroke-dasharray="3 2"/></svg><span>Box</span></button>
+    <button data-tool="lasso" class="tool" title="Lasso (L): draw around splats"><svg viewBox="0 0 24 24"><path d="M6 15c-3-3 0-9 7-9s9 4 7 7-8 4-11 2M7 15c0 3-2 5-3 6"/></svg><span>Lasso</span></button>
+    <button data-tool="brush" class="tool" title="Brush (B): paint over splats, [ and ] change the size"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="1.5"/></svg><span>Brush</span></button>
+    <button data-tool="volume" class="tool" title="Volume (X): drag to move the box or sphere"><svg viewBox="0 0 24 24"><path d="M4 8l8-4 8 4v8l-8 4-8-4zM4 8l8 4 8-4M12 12v8"/></svg><span>Volume</span></button>
+    <button data-tool="gcp" class="tool" title="Control points (G): click the model where a control point is">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="6"/><path d="M12 2v5M12 17v5M2 12h5M17 12h5"/><circle cx="12" cy="12" r="1.2"/></svg><span>GCP</span></button>
+    <button data-tool="measure" class="tool" title="Measure (M): click two points"><svg viewBox="0 0 24 24"><path d="M3 17l14-14 4 4-14 14zM7 13l2 2M10 10l2 2M13 7l2 2"/></svg><span>Measure</span></button>
+    <div class="modes">
+      <button data-mode="set" class="mode active" title="New selection">New</button>
+      <button data-mode="add" class="mode" title="Add to selection (hold Shift)">Add</button>
+      <button data-mode="remove" class="mode" title="Remove from selection (hold Ctrl)">Remove</button>
+    </div>
+  </nav>
+
+  <div id="viewport">
+    <canvas id="gl"></canvas>
+    <canvas id="labels"></canvas>
+    <canvas id="overlay"></canvas>
+    <div id="drop" class="hidden"><div>Drop a .ply or .splat file</div></div>
+    <div id="welcome">
+      <h1>SplatSweep</h1>
+      <p>Open a Gaussian splat (.ply, compressed .ply, .splat) or a point cloud .ply to clean it.</p>
+      <button id="bOpen2" class="primary">Open a file</button>
+      <p class="small">or drag a file onto this window</p>
+    </div>
+    <div id="busy" class="hidden"><div class="box"><div id="busyText">Working…</div><div class="bar"><div id="busyBar"></div></div><button id="busyCancel" class="hidden">Cancel</button></div></div>
+    <div id="toast" class="hidden"></div>
+  </div>
+
+  <aside id="panel">
+    <section>
+      <h2>Scene</h2>
+      <div class="stats">
+        <div><span>Splats</span><b id="stTotal">0</b></div>
+        <div><span>Visible</span><b id="stVisible">0</b></div>
+        <div><span>Selected</span><b id="stSelected" class="sel">0</b></div>
+        <div><span>Hidden</span><b id="stHidden">0</b></div>
+        <div><span>Deleted</span><b id="stDeleted">0</b></div>
+      </div>
+      <label class="row">Up direction
+        <select id="upAxis">
+          <option value="y-down">−Y up (most training tools)</option>
+          <option value="y-up">+Y up</option>
+          <option value="z-up">+Z up (survey)</option>
+          <option value="z-down">−Z up</option>
+          <option value="georef" disabled>Georeferenced (GCPs)</option>
+        </select>
+      </label>
+    </section>
+
+    <section>
+      <h2>Selection</h2>
+      <div class="grid3">
+        <button id="sAll" title="Ctrl+A">All</button>
+        <button id="sNone" title="Ctrl+Shift+A">None</button>
+        <button id="sInvert" title="Ctrl+I">Invert</button>
+        <button id="sDelete" class="danger" title="Delete key">Delete</button>
+        <button id="sHide" title="H">Hide</button>
+        <button id="sUnhide" title="Shift+H">Show all</button>
+      </div>
+      <label class="check"><input type="checkbox" id="frontOnly"> Box, lasso and brush take only the front surface</label>
+      <label class="row">Brush size <input type="range" id="brushSize" min="4" max="200" value="40"><output id="brushOut">40 px</output></label>
+    </section>
+
+    <section>
+      <h2>Clean-up filters</h2>
+      <p class="hint">Each filter selects matching splats. Moving its slider updates the selection; then press Delete.</p>
+      <div class="filter">
+        <div class="fhead"><b>Floaters</b><span>splats with few neighbours</span></div>
+        <label class="row">Neighbourhood <input type="range" id="fSparseCell" min="0" max="100" value="50"><output id="fSparseCellOut"></output></label>
+        <label class="row">Fewer than <input type="range" id="fSparseMin" min="1" max="30" value="4"><output id="fSparseMinOut">4</output></label>
+        <button id="fSparse" class="wide">Select floaters</button>
+      </div>
+      <div class="filter">
+        <div class="fhead"><b>Detached clusters</b><span>pieces apart from the main model</span></div>
+        <label class="row">Gap size <input type="range" id="fClusterCell" min="0" max="100" value="50"><output id="fClusterCellOut"></output></label>
+        <label class="row">Smaller than <input type="range" id="fClusterFrac" min="1" max="60" value="5"><output id="fClusterFracOut">5% of main</output></label>
+        <button id="fCluster" class="wide">Select detached clusters</button>
+      </div>
+      <div class="filter">
+        <div class="fhead"><b>Faint splats</b><span>low opacity</span></div>
+        <label class="row">Opacity below <input type="range" id="fOpacity" min="1" max="90" value="10"><output id="fOpacityOut">10%</output></label>
+        <button id="fOpacityBtn" class="wide">Select faint splats</button>
+      </div>
+      <div class="filter">
+        <div class="fhead"><b>Oversized splats</b><span>large blobs and haze</span></div>
+        <label class="row">Larger than <input type="range" id="fSize" min="50" max="1000" value="990"><output id="fSizeOut"></output></label>
+        <button id="fSizeBtn" class="wide">Select oversized splats</button>
+      </div>
+      <div class="filter">
+        <div class="fhead"><b>Far away</b><span>outside the main area</span></div>
+        <label class="row">Keep the nearest <input type="range" id="fFar" min="50" max="999" value="980"><output id="fFarOut">98%</output></label>
+        <button id="fFarBtn" class="wide">Select far splats</button>
+      </div>
+    </section>
+
+    <section>
+      <h2>Volume (box or sphere)</h2>
+      <div class="seg"><button id="vBox" class="active">Box</button><button id="vSphere">Sphere</button><label class="check inline"><input type="checkbox" id="vShow" checked> Show</label></div>
+      <div class="xyz"><span>Centre</span><input type="number" id="vCx" step="0.1"><input type="number" id="vCy" step="0.1"><input type="number" id="vCz" step="0.1"></div>
+      <div class="xyz" id="vSizeRow"><span>Size</span><input type="number" id="vSx" step="0.1" min="0"><input type="number" id="vSy" step="0.1" min="0"><input type="number" id="vSz" step="0.1" min="0"></div>
+      <div class="xyz hidden" id="vRadRow"><span>Radius</span><input type="number" id="vR" step="0.1" min="0"></div>
+      <div class="grid3">
+        <button id="vFitAll" title="Fit the volume around the visible splats">Fit all</button>
+        <button id="vFitSel" title="Fit the volume around the selection">Fit selection</button>
+        <button id="vToView" title="Move the volume to the point you orbit around">To view</button>
+        <button id="vSelIn">Select inside</button>
+        <button id="vSelOut">Select outside</button>
+        <button id="vCrop" class="danger" title="Delete everything outside the volume">Crop</button>
+      </div>
+      <p class="hint">With the Volume tool, drag in the view to move it. Exports can use the volume as their area.</p>
+    </section>
+
+    <section>
+      <h2>Georeferencing (control points)</h2>
+      <p class="hint">Import the surveyed coordinates, then pick each point on the model with the GCP tool (G). Three or more points fix position, scale and orientation.</p>
+      <div class="grid3">
+        <button id="gImport" title="Read a CSV or TXT file: name, X (east), Y (north), Z (height)">Import…</button>
+        <button id="gAdd">Add point</button>
+        <button id="gSaveFile" title="Save the points with their model positions">Save GCPs…</button>
+      </div>
+      <div id="gList" class="gcplist"></div>
+      <label class="row">Coordinate system EPSG <input type="number" id="gEpsg" placeholder="e.g. 32636" style="width:100px"></label>
+      <div class="grid3">
+        <button id="gSolve" class="go">Solve</button>
+        <button id="gClear" title="Go back to the model's own coordinates">Turn off</button>
+        <button id="gFrame" title="Show all picked points">Show points</button>
+      </div>
+      <div id="gResult" class="measure">Not georeferenced.</div>
+      <label class="check"><input type="checkbox" id="gSaveGeo" checked> Save cleaned splats in real-world coordinates</label>
+    </section>
+
+    <section>
+      <h2>Measure and scale</h2>
+      <div id="mOut" class="measure">Pick two points with the Measure tool.</div>
+      <label class="row">Real distance <input type="number" id="mReal" step="0.01" min="0" placeholder="metres"><button id="mApply">Set scale</button></label>
+      <label class="row">Scale <input type="number" id="mScale" step="0.0001" min="0" value="1"><span class="unit">m per unit</span></label>
+    </section>
+
+    <section>
+      <h2>View</h2>
+      <div class="seg"><button id="camOrbit" class="active" title="Orbit around a point">Orbit</button><button id="camFly" title="Fly with W A S D, Q and E">Fly</button><button id="bTop" title="Look straight down (T)">Top</button><button id="bReset" title="Home">Reset</button></div>
+      <label class="row">Splat size <input type="range" id="splatScale" min="10" max="150" value="100"><output id="splatScaleOut">100%</output></label>
+      <label class="row">Fly speed <input type="range" id="flySpeed" min="1" max="100" value="30"></label>
+      <label class="check"><input type="checkbox" id="showCentres"> Show splat centres (C)</label>
+      <label class="check"><input type="checkbox" id="showGrid" checked> Show ground grid</label>
+      <label class="check"><input type="checkbox" id="saveHidden" checked> Keep hidden splats when saving</label>
+      <label class="row">Background <input type="color" id="bgColor" value="#171a1f"></label>
+    </section>
+  </aside>
+</div>
+
+<footer id="status"><span id="stHint">Open a file to start.</span><span id="stPerf"></span></footer>
+
+<div id="modal" class="hidden"><div class="dialog" id="dialog"></div></div>
+
+<script src="js/math.js"></script>
+<script src="js/formats.js"></script>
+<script src="js/scene.js"></script>
+<script src="js/georef.js"></script>
+<script src="js/renderer.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
