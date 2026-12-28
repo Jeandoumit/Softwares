@@ -68,10 +68,10 @@ In the masks, white is used and black is ignored.
 ## Install (Windows)
 
 1. Install 64-bit Python 3.12 from [python.org](https://www.python.org).
-2. On the [softwares repository's main page](https://github.com/Jeandoumit/softwares)
-   choose **Code > Download ZIP**, then right-click the file and choose
-   **Extract All**. Copy the folder `photogrammetry\PanoMask` from it to a short
-   location such as `C:\PanoMask`.
+2. Open the [PanoMask 1.0.0 release](https://github.com/Jeandoumit/softwares/releases/tag/panomask-v1.0.0)
+   and download `PanoMask-1.0.0-windows.zip`. Right-click it, choose
+   **Extract All**, and pick a short location such as `C:\` (giving `C:\PanoMask`).
+   The 360 Point Cloud Colorizer is included, in `PanoMask\pc360-colorizer`.
 3. Double-click `PanoMask.bat` and choose a version.
 
 | Version | Download | Best for |
